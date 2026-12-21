@@ -2,9 +2,11 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import axios from "axios";
 import {
   ArrowLeft,
+  ArrowRight,
   Eye,
   FileText,
   GitCompareArrows,
@@ -16,17 +18,21 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
 import { DocumentPreviewModal } from "@/components/documents/document-preview-modal";
 import { UploadDocumentModal } from "@/components/documents/upload-document-modal";
+import { StatusBadge } from "@/components/shared/badges";
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/lib/api";
+import type { ComparisonDetail, ComparisonListItem } from "@/types/comparison";
 import type { DocumentDetail, DocumentItem, Project } from "@/types/project";
 
 function ProjectDetailContent() {
   const params = useParams<{ projectId: string }>();
+  const router = useRouter();
   const projectId = params?.projectId;
   const { user, isAuthenticated } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [comparisons, setComparisons] = useState<ComparisonListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +43,7 @@ function ProjectDetailContent() {
 
   const [oldVersionId, setOldVersionId] = useState("");
   const [newVersionId, setNewVersionId] = useState("");
+  const [comparing, setComparing] = useState(false);
 
   const canViewDocuments =
     user?.role === "designer" || user?.role === "reviewer";
@@ -52,10 +59,12 @@ function ProjectDetailContent() {
       setProject(proj);
 
       if (user.role === "designer" || user.role === "reviewer") {
-        const { data: docs } = await api.get<DocumentItem[]>(
-          `/projects/${projectId}/documents`
-        );
+        const [{ data: docs }, { data: comps }] = await Promise.all([
+          api.get<DocumentItem[]>(`/projects/${projectId}/documents`),
+          api.get<ComparisonListItem[]>(`/projects/${projectId}/comparisons`),
+        ]);
         setDocuments(docs);
+        setComparisons(comps);
         if (docs.length >= 2) {
           setNewVersionId(docs[0].id);
           setOldVersionId(docs[1].id);
@@ -85,11 +94,13 @@ function ProjectDetailContent() {
         setProject(proj);
 
         if (user?.role === "designer" || user?.role === "reviewer") {
-          const { data: docs } = await api.get<DocumentItem[]>(
-            `/projects/${projectId}/documents`
-          );
+          const [{ data: docs }, { data: comps }] = await Promise.all([
+            api.get<DocumentItem[]>(`/projects/${projectId}/documents`),
+            api.get<ComparisonListItem[]>(`/projects/${projectId}/comparisons`),
+          ]);
           if (!active) return;
           setDocuments(docs);
+          setComparisons(comps);
           if (docs.length >= 2) {
             setNewVersionId(docs[0].id);
             setOldVersionId(docs[1].id);
@@ -133,7 +144,10 @@ function ProjectDetailContent() {
     }
   }
 
-  function handleCompareClick() {
+  async function handleCompareClick() {
+    if (!projectId) {
+      return;
+    }
     if (!oldVersionId || !newVersionId) {
       toast.error("Select both previous and revised versions.");
       return;
@@ -142,7 +156,38 @@ function ProjectDetailContent() {
       toast.error("Select two different versions to compare.");
       return;
     }
-    toast.info("AI comparison will be enabled in the next stage.");
+
+    setComparing(true);
+    try {
+      const { data } = await api.post<ComparisonDetail>(
+        `/projects/${projectId}/comparisons`,
+        {
+          old_document_id: oldVersionId,
+          new_document_id: newVersionId,
+        }
+      );
+      if (data.status === "completed") {
+        toast.success(
+          `Comparison complete: ${data.changes.length} changes detected.`
+        );
+      } else {
+        toast.error("Comparison failed. You can retry on the comparison page.");
+      }
+      router.push(`/projects/${projectId}/comparisons/${data.id}`);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const detail = err.response?.data?.detail;
+        toast.error(
+          typeof detail === "string"
+            ? detail
+            : "Unable to run AI comparison."
+        );
+      } else {
+        toast.error("Unable to run AI comparison.");
+      }
+    } finally {
+      setComparing(false);
+    }
   }
 
   return (
@@ -338,12 +383,60 @@ function ProjectDetailContent() {
                     <div className="mt-4">
                       <button
                         type="button"
-                        onClick={handleCompareClick}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
+                        onClick={() => void handleCompareClick()}
+                        disabled={comparing}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] disabled:opacity-60 transition-colors cursor-pointer"
                       >
-                        <GitCompareArrows className="h-4 w-4" />
-                        Compare Versions
+                        {comparing ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <GitCompareArrows className="h-4 w-4" />
+                        )}
+                        {comparing
+                          ? "Comparing with Gemini AI"
+                          : "Compare Versions"}
                       </button>
+                    </div>
+                  </section>
+                )}
+
+                {comparisons.length > 0 && (
+                  <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+                    <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
+                      <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+                        Comparison History
+                      </h2>
+                      <span className="text-[12px] text-[var(--text-muted)]">
+                        {comparisons.length}{" "}
+                        {comparisons.length === 1 ? "run" : "runs"}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-[var(--border-subtle)]">
+                      {comparisons.map((comp) => (
+                        <Link
+                          key={comp.id}
+                          href={`/projects/${project.id}/comparisons/${comp.id}`}
+                          className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono text-[13px] font-medium text-[var(--text-primary)]">
+                              V{comp.old_version_number} vs V
+                              {comp.new_version_number}
+                            </span>
+                            <StatusBadge status={comp.status} />
+                            <span className="text-[12px] text-[var(--text-muted)]">
+                              {comp.change_count}{" "}
+                              {comp.change_count === 1 ? "change" : "changes"}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-[12px] text-[var(--text-secondary)]">
+                            <span>
+                              {new Date(comp.created_at).toLocaleString()}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                          </div>
+                        </Link>
+                      ))}
                     </div>
                   </section>
                 )}

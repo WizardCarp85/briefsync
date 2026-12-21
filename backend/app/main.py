@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
+from app.api.routes.comparisons import comparisons_router
 from app.api.routes.health import router as health_router
 from app.api.routes.projects import documents_router, projects_router
 from app.core.config import get_settings
@@ -29,6 +30,7 @@ app.include_router(health_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
 app.include_router(projects_router, prefix=settings.API_V1_PREFIX)
 app.include_router(documents_router, prefix=settings.API_V1_PREFIX)
+app.include_router(comparisons_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/", tags=["Root"], summary="Root status")
