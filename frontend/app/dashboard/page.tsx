@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/context/auth-context";
 
@@ -81,6 +83,15 @@ export default function DashboardPage() {
               </dd>
             </div>
           </dl>
+          <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--brand-primary)] hover:text-[var(--brand-hover)] transition-colors"
+            >
+              Open Projects
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </section>
       </div>
     </AppShell>
