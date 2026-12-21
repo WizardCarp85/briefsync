@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { BriefSyncLogo } from "@/components/shared/logo";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { useAuth } from "@/context/auth-context";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/auth";
@@ -88,6 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -111,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const sidebarContent = (
     <>
-      <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
+      <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.06] px-5">
         <Link
           href="/dashboard"
           className="flex items-center gap-2.5 min-w-0 transition-opacity hover:opacity-90"
@@ -207,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <button
             type="button"
-            onClick={logout}
+            onClick={() => setConfirmLogoutOpen(true)}
             className="flex w-full items-center justify-center gap-2 rounded-md bg-white/[0.03] px-3 py-2 text-[13px] font-medium text-zinc-300 transition-all duration-200 ease-out hover:bg-red-500/10 hover:text-red-300 active:scale-[0.98] cursor-pointer"
           >
             <LogOut className="h-4 w-4 text-red-400/80" />
@@ -238,7 +240,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#090A0F]/80 px-4 backdrop-blur-md lg:px-8">
+        <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#090A0F]/80 px-4 backdrop-blur-md lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -275,6 +277,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto max-w-6xl animate-fade-in-up">{children}</div>
         </main>
       </div>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Sign out of BriefSync?"
+        description={`You will be signed out of ${user.organisation.name} (${user.email}) and redirected to the login screen.`}
+        confirmLabel="Sign out"
+        tone="danger"
+        icon="logout"
+        onCancel={() => setConfirmLogoutOpen(false)}
+        onConfirm={() => {
+          setConfirmLogoutOpen(false);
+          logout();
+        }}
+      />
     </div>
   );
 }

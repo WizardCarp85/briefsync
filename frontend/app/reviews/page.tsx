@@ -11,6 +11,7 @@ import {
   StatusBadge,
 } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/lib/api";
@@ -24,6 +25,10 @@ export default function ReviewsPage() {
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [comments, setComments] = useState<Record<string, string>>({});
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    change: ChangeWithContext;
+    decision: "approved" | "rejected";
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -250,7 +255,9 @@ export default function ReviewsPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void submitReview(change.id, "rejected")}
+                        onClick={() =>
+                          setConfirmAction({ change, decision: "rejected" })
+                        }
                         className="inline-flex items-center gap-1.5 rounded-md border border-red-500/25 bg-red-500/10 px-4 py-2 text-[13px] font-medium text-red-400 transition-all duration-200 hover:border-red-500/40 hover:bg-red-500/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                       >
                         {busy ? (
@@ -264,7 +271,9 @@ export default function ReviewsPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void submitReview(change.id, "approved")}
+                        onClick={() =>
+                          setConfirmAction({ change, decision: "approved" })
+                        }
                         className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-[13px] font-medium text-emerald-400 transition-all duration-200 hover:border-emerald-500/40 hover:bg-emerald-500/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                       >
                         {busy ? (
@@ -282,6 +291,38 @@ export default function ReviewsPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmAction !== null}
+        title={
+          confirmAction?.decision === "approved"
+            ? `Approve "${confirmAction.change.field_name}"?`
+            : `Reject "${confirmAction?.change.field_name}"?`
+        }
+        description={
+          confirmAction?.decision === "approved"
+            ? `This will publish "${confirmAction.change.new_value}" for ${confirmAction.change.project_name} and notify affected departments (${confirmAction.change.affected_departments.join(", ")}). This decision cannot be undone.`
+            : `This will reject the proposed change for ${confirmAction?.change.project_name} and record your decision in the audit history. No department notifications will be sent.`
+        }
+        confirmLabel={
+          confirmAction?.decision === "approved"
+            ? "Confirm Approve"
+            : "Confirm Reject"
+        }
+        tone={confirmAction?.decision === "approved" ? "success" : "danger"}
+        icon={confirmAction?.decision === "approved" ? "approve" : "reject"}
+        loading={
+          confirmAction !== null && submittingId === confirmAction.change.id
+        }
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          if (!confirmAction) return;
+          const { change, decision } = confirmAction;
+          void submitReview(change.id, decision).finally(() =>
+            setConfirmAction(null)
+          );
+        }}
+      />
     </AppShell>
   );
 }

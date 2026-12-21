@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   DepartmentBadge,
   InferredBadge,
@@ -21,6 +23,8 @@ export function ComparisonView({
   retrying,
   onRetry,
 }: ComparisonViewProps) {
+  const [confirmRetryOpen, setConfirmRetryOpen] = useState(false);
+
   return (
     <div className="space-y-6">
       {comparison.status === "failed" && (
@@ -42,7 +46,7 @@ export function ComparisonView({
           {canRetry && (
             <button
               type="button"
-              onClick={onRetry}
+              onClick={() => setConfirmRetryOpen(true)}
               disabled={retrying}
               className="btn-secondary border-red-500/30 hover:border-red-500/50 hover:bg-red-500/10"
             >
@@ -158,6 +162,21 @@ export function ComparisonView({
           ))}
         </div>
       </section>
+
+      <ConfirmDialog
+        open={confirmRetryOpen}
+        title="Retry AI comparison?"
+        description="This will re-run Gemini change detection for these two document versions. Existing uploaded documents will not be modified."
+        confirmLabel="Retry Comparison"
+        tone="primary"
+        icon="retry"
+        loading={retrying}
+        onCancel={() => setConfirmRetryOpen(false)}
+        onConfirm={() => {
+          setConfirmRetryOpen(false);
+          onRetry();
+        }}
+      />
     </div>
   );
 }
