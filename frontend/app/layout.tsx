@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   title: "BriefSync",
   description:
     "Project changes, in sync. AI-powered project change management for real estate design teams.",
+  icons: {
+    icon: "/logonew.png",
+    shortcut: "/logonew.png",
+    apple: "/logonew.png",
+  },
 };
 
 export default function RootLayout({
