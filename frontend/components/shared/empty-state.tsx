@@ -12,12 +12,12 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-10 text-center">
-      <Icon className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
-      <p className="mt-3 text-[14px] font-medium text-[var(--text-primary)]">
-        {title}
-      </p>
-      <p className="mx-auto mt-1 max-w-sm text-[13px] text-[var(--text-secondary)]">
+    <div className="obsidian-card p-10 text-center">
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.03]">
+        <Icon className="h-5 w-5 text-zinc-400" />
+      </div>
+      <p className="mt-3.5 text-[14px] font-medium text-zinc-100">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-[13px] text-zinc-400">
         {description}
       </p>
       {action && <div className="mt-4">{action}</div>}

@@ -107,21 +107,21 @@ export function UploadDocumentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-modal-title"
     >
-      <div className="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6">
+      <div className="animate-fade-in-up w-full max-w-md rounded-lg border border-white/[0.1] bg-gradient-to-b from-[#161924] to-[#0F1118] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="upload-modal-title"
-              className="text-[18px] font-semibold text-[var(--text-primary)]"
+              className="text-[18px] font-semibold text-zinc-50"
             >
               Upload Document
             </h2>
-            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-[13px] text-zinc-400">
               Add a new immutable TXT version to {projectName}.
             </p>
           </div>
@@ -129,7 +129,7 @@ export function UploadDocumentModal({
             type="button"
             onClick={resetAndClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -138,9 +138,9 @@ export function UploadDocumentModal({
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--status-rejected-fg)]/30 bg-[var(--status-rejected-bg)] px-3 py-2.5 text-[13px] text-[var(--status-rejected-fg)]"
+            className="mt-4 flex items-start gap-2 rounded-md border border-red-500/25 bg-red-500/[0.08] px-3.5 py-2.5 text-[13px] text-red-300"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
@@ -148,7 +148,7 @@ export function UploadDocumentModal({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div
             onClick={() => inputRef.current?.click()}
-            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-recessed)] px-4 py-8 text-center hover:border-[var(--brand-primary)] transition-colors"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-white/[0.14] bg-white/[0.02] px-4 py-9 text-center transition-all duration-200 hover:border-blue-500/40 hover:bg-blue-500/[0.03]"
           >
             <input
               ref={inputRef}
@@ -159,21 +159,25 @@ export function UploadDocumentModal({
             />
             {file ? (
               <>
-                <FileText className="h-8 w-8 text-[var(--brand-primary)]" />
-                <p className="mt-2 text-[14px] font-medium text-[var(--text-primary)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md border border-blue-500/25 bg-blue-500/10">
+                  <FileText className="h-5 w-5 text-blue-400" />
+                </div>
+                <p className="mt-3 text-[14px] font-medium text-zinc-100">
                   {file.name}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+                <p className="mt-0.5 font-mono text-[12px] text-zinc-500">
                   {(file.size / 1024).toFixed(2)} KB — click to replace
                 </p>
               </>
             ) : (
               <>
-                <Upload className="h-8 w-8 text-[var(--text-muted)]" />
-                <p className="mt-2 text-[14px] font-medium text-[var(--text-primary)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md border border-white/[0.1] bg-white/[0.04]">
+                  <Upload className="h-5 w-5 text-zinc-400" />
+                </div>
+                <p className="mt-3 text-[14px] font-medium text-zinc-100">
                   Select a .txt brief file
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+                <p className="mt-0.5 text-[12px] text-zinc-500">
                   UTF-8 plain text, maximum 1 MB
                 </p>
               </>
@@ -185,14 +189,14 @@ export function UploadDocumentModal({
               type="button"
               onClick={resetAndClose}
               disabled={uploading}
-              className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={uploading || !file}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] disabled:opacity-50 transition-colors cursor-pointer"
+              className="btn-primary"
             >
               {uploading && <Loader2 className="h-4 w-4 animate-spin" />}
               {uploading ? "Uploading" : "Upload Version"}

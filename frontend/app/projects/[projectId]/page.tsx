@@ -19,6 +19,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { DocumentPreviewModal } from "@/components/documents/document-preview-modal";
 import { UploadDocumentModal } from "@/components/documents/upload-document-modal";
 import { StatusBadge } from "@/components/shared/badges";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/lib/api";
 import type { ComparisonDetail, ComparisonListItem } from "@/types/comparison";
@@ -195,124 +197,115 @@ function ProjectDetailContent() {
       <div className="space-y-6">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-400 transition-colors hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
           Back to Projects
         </Link>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-12 text-[14px] text-[var(--text-secondary)]">
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" />
+          <div className="flex items-center gap-2 py-12 text-[14px] text-zinc-400">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
             Loading project
           </div>
         ) : error || !project ? (
-          <div className="rounded-xl border border-[var(--status-rejected-fg)]/30 bg-[var(--status-rejected-bg)] px-4 py-3 text-[13px] text-[var(--status-rejected-fg)]">
+          <div className="rounded-md border border-red-500/25 bg-red-500/[0.08] px-4 py-3 text-[13px] text-red-300">
             {error || "Project not found."}
           </div>
         ) : (
           <>
-            <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
-              <div>
-                <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Project Overview
-                </p>
-                <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">
-                  {project.name}
-                </h1>
-                <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-                  {project.description || "No project description provided."}
-                </p>
-              </div>
-
-              {canUpload && (
-                <button
-                  type="button"
-                  onClick={() => setUploadOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
-                >
-                  <Upload className="h-4 w-4" />
-                  Upload Document
-                </button>
-              )}
-            </header>
+            <PageHeader
+              eyebrow="Project Overview"
+              title={project.name}
+              description={
+                project.description || "No project description provided."
+              }
+              action={
+                canUpload ? (
+                  <button
+                    type="button"
+                    onClick={() => setUploadOpen(true)}
+                    className="btn-primary"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Upload Document
+                  </button>
+                ) : undefined
+              }
+            />
 
             {!canViewDocuments ? (
-              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 text-center">
-                <Lock className="mx-auto h-7 w-7 text-[var(--text-muted)]" />
-                <h2 className="mt-3 text-[15px] font-semibold text-[var(--text-primary)]">
-                  Revision history restricted
-                </h2>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  Unapproved project brief drafts and document history are visible
-                  only to Designers and Reviewers. Approved updates appear under
-                  Changes and Notifications.
-                </p>
-              </section>
+              <EmptyState
+                icon={Lock}
+                title="Revision history restricted"
+                description="Unapproved project brief drafts and document history are visible only to Designers and Reviewers. Approved updates appear under Approved Changes and Notifications."
+              />
             ) : (
               <>
-                <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-                    <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+                <section className="obsidian-card overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+                    <h2 className="text-[16px] font-semibold text-zinc-50">
                       Document History
                     </h2>
-                    <span className="text-[12px] text-[var(--text-muted)]">
+                    <span className="font-mono text-[12px] text-zinc-500">
                       {documents.length}{" "}
                       {documents.length === 1 ? "version" : "versions"}
                     </span>
                   </div>
 
                   {documents.length === 0 ? (
-                    <div className="p-10 text-center">
-                      <FileText className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
-                      <p className="mt-3 text-[14px] font-medium text-[var(--text-primary)]">
-                        No documents uploaded yet
-                      </p>
-                      <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                        {canUpload
-                          ? "Upload a .txt project brief to create Version 1."
-                          : "A Designer must upload the initial project brief."}
-                      </p>
+                    <div className="p-6">
+                      <EmptyState
+                        icon={FileText}
+                        title="No documents uploaded yet"
+                        description={
+                          canUpload
+                            ? "Upload a .txt project brief to create Version 1."
+                            : "A Designer must upload the initial project brief."
+                        }
+                      />
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-[13px]">
-                        <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-recessed)] text-[12px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <thead className="border-b border-white/[0.06] bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
                           <tr>
                             <th className="px-5 py-3 font-medium">Version</th>
                             <th className="px-5 py-3 font-medium">Filename</th>
-                            <th className="px-5 py-3 font-medium">Uploaded By</th>
+                            <th className="px-5 py-3 font-medium">
+                              Uploaded By
+                            </th>
                             <th className="px-5 py-3 font-medium">Date</th>
                             <th className="px-5 py-3 text-right font-medium">
                               Preview
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--border-subtle)]">
+                        <tbody className="divide-y divide-white/[0.05]">
                           {documents.map((doc) => (
                             <tr
                               key={doc.id}
-                              className="hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                              className="transition-colors duration-150 hover:bg-white/[0.025]"
                             >
-                              <td className="px-5 py-3">
-                                <span className="inline-flex rounded-md bg-[var(--brand-tint)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--brand-primary)]">
+                              <td className="px-5 py-3.5">
+                                <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-300">
                                   V{doc.version_number}
                                 </span>
                               </td>
-                              <td className="px-5 py-3 font-medium text-[var(--text-primary)]">
+                              <td className="px-5 py-3.5 font-medium text-zinc-100">
                                 {doc.filename}
                               </td>
-                              <td className="px-5 py-3 text-[var(--text-secondary)]">
+                              <td className="px-5 py-3.5 text-zinc-400">
                                 {doc.uploaded_by_name}
                               </td>
-                              <td className="px-5 py-3 text-[var(--text-secondary)]">
+                              <td className="px-5 py-3.5 text-zinc-400">
                                 {new Date(doc.created_at).toLocaleString()}
                               </td>
-                              <td className="px-5 py-3 text-right">
+                              <td className="px-5 py-3.5 text-right">
                                 <button
                                   type="button"
                                   onClick={() => void handlePreview(doc.id)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                  className="btn-secondary px-3 py-1.5 text-[12px]"
                                 >
                                   <Eye className="h-3.5 w-3.5" />
                                   View
@@ -327,11 +320,11 @@ function ProjectDetailContent() {
                 </section>
 
                 {canUpload && documents.length >= 2 && (
-                  <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-                    <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+                  <section className="obsidian-card p-6">
+                    <h2 className="text-[16px] font-semibold text-zinc-50">
                       Compare Versions
                     </h2>
-                    <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    <p className="mt-1 text-[13px] text-zinc-400">
                       Select an earlier baseline and a revised brief version to
                       run AI change detection.
                     </p>
@@ -340,7 +333,7 @@ function ProjectDetailContent() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="old-version"
-                          className="block text-[12px] font-medium text-[var(--text-secondary)]"
+                          className="block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
                         >
                           Select previous version
                         </label>
@@ -348,7 +341,7 @@ function ProjectDetailContent() {
                           id="old-version"
                           value={oldVersionId}
                           onChange={(e) => setOldVersionId(e.target.value)}
-                          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-3 py-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+                          className="input-obsidian text-[13px]"
                         >
                           {documents.map((doc) => (
                             <option key={doc.id} value={doc.id}>
@@ -361,7 +354,7 @@ function ProjectDetailContent() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="new-version"
-                          className="block text-[12px] font-medium text-[var(--text-secondary)]"
+                          className="block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
                         >
                           Select revised version
                         </label>
@@ -369,7 +362,7 @@ function ProjectDetailContent() {
                           id="new-version"
                           value={newVersionId}
                           onChange={(e) => setNewVersionId(e.target.value)}
-                          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-3 py-2 text-[13px] text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+                          className="input-obsidian text-[13px]"
                         >
                           {documents.map((doc) => (
                             <option key={doc.id} value={doc.id}>
@@ -380,12 +373,12 @@ function ProjectDetailContent() {
                       </div>
                     </div>
 
-                    <div className="mt-4">
+                    <div className="mt-5">
                       <button
                         type="button"
                         onClick={() => void handleCompareClick()}
                         disabled={comparing}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] disabled:opacity-60 transition-colors cursor-pointer"
+                        className="btn-primary"
                       >
                         {comparing ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -401,39 +394,39 @@ function ProjectDetailContent() {
                 )}
 
                 {comparisons.length > 0 && (
-                  <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-                    <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-                      <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+                  <section className="obsidian-card overflow-hidden">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+                      <h2 className="text-[16px] font-semibold text-zinc-50">
                         Comparison History
                       </h2>
-                      <span className="text-[12px] text-[var(--text-muted)]">
+                      <span className="font-mono text-[12px] text-zinc-500">
                         {comparisons.length}{" "}
                         {comparisons.length === 1 ? "run" : "runs"}
                       </span>
                     </div>
-                    <div className="divide-y divide-[var(--border-subtle)]">
+                    <div className="divide-y divide-white/[0.05]">
                       {comparisons.map((comp) => (
                         <Link
                           key={comp.id}
                           href={`/projects/${project.id}/comparisons/${comp.id}`}
-                          className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                          className="group flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-white/[0.025]"
                         >
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-[13px] font-medium text-[var(--text-primary)]">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-mono text-[13px] font-medium text-zinc-100">
                               V{comp.old_version_number} vs V
                               {comp.new_version_number}
                             </span>
                             <StatusBadge status={comp.status} />
-                            <span className="text-[12px] text-[var(--text-muted)]">
+                            <span className="text-[12px] text-zinc-500">
                               {comp.change_count}{" "}
                               {comp.change_count === 1 ? "change" : "changes"}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 text-[12px] text-[var(--text-secondary)]">
+                          <div className="flex items-center gap-3 text-[12px] text-zinc-400">
                             <span>
                               {new Date(comp.created_at).toLocaleString()}
                             </span>
-                            <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                            <ArrowRight className="h-3.5 w-3.5 text-zinc-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-blue-400" />
                           </div>
                         </Link>
                       ))}
@@ -470,9 +463,9 @@ export default function ProjectDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)]">
-          <div className="flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" />
+        <div className="flex min-h-screen items-center justify-center bg-[#090A0F]">
+          <div className="flex items-center gap-2 text-[14px] text-zinc-400">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
             Loading project
           </div>
         </div>

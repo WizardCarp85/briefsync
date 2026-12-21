@@ -3,40 +3,39 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces and Backgrounds */
-  --bg-app: #0b0f17;
-  --bg-card: #111827;
-  --bg-elevated: #1a2234;
-  --bg-recessed: #0e1420;
+  /* Lively Obsidian Surfaces */
+  --bg-app: #090a0f;
+  --bg-card: #12151e;
+  --bg-elevated: #171a25;
+  --bg-recessed: #0a0c12;
 
   /* Borders */
-  --border-subtle: #1f2937;
-  --border-strong: #374151;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
 
   /* Typography */
-  --text-primary: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
 
-  /* Brand */
-  --brand-primary: #3b82f6;
-  --brand-hover: #2563eb;
-  --brand-tint: #172554;
+  /* Eye-Friendly Brand Blue */
+  --brand-primary: #4364f7;
+  --brand-hover: #2f5bea;
+  --brand-tint: rgba(59, 130, 246, 0.12);
 
   /* Workflow Status */
   --status-approved-fg: #34d399;
-  --status-approved-bg: #064e3b;
+  --status-approved-bg: rgba(16, 185, 129, 0.1);
   --status-rejected-fg: #f87171;
-  --status-rejected-bg: #4c1d24;
+  --status-rejected-bg: rgba(239, 68, 68, 0.1);
   --status-pending-fg: #fbbf24;
-  --status-pending-bg: #451a03;
+  --status-pending-bg: rgba(245, 158, 11, 0.1);
 
   /* Departments */
   --dept-design: #a78bfa;
   --dept-marketing: #38bdf8;
   --dept-sales: #fb923c;
 
-  /* Generic aliases */
   --background: var(--bg-app);
   --foreground: var(--text-primary);
 }
@@ -61,9 +60,6 @@
   --color-rejected-bg: var(--status-rejected-bg);
   --color-pending-fg: var(--status-pending-fg);
   --color-pending-bg: var(--status-pending-bg);
-  --color-dept-design: var(--dept-design);
-  --color-dept-marketing: var(--dept-marketing);
-  --color-dept-sales: var(--dept-sales);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -72,9 +68,84 @@
   border-color: var(--border-subtle);
 }
 
-html,
+html {
+  background-color: #090a0f;
+}
+
 body {
-  background-color: var(--bg-app);
+  background-color: #090a0f;
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(59, 130, 246, 0.08),
+    transparent 60%
+  );
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
+}
+
+/* Custom Obsidian Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090a0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Reusable Obsidian Surface & Control Utilities */
+@layer components {
+  .obsidian-card {
+    @apply rounded-lg border border-white/[0.07] bg-gradient-to-b from-[#141720] to-[#0F1118] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 ease-out;
+  }
+
+  .obsidian-card-interactive {
+    @apply rounded-lg border border-white/[0.07] bg-gradient-to-b from-[#141720] to-[#0F1118] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 ease-out hover:border-white/[0.15] hover:-translate-y-0.5;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-gradient-to-r from-[#2F5BEA] to-[#4364F7] px-4 py-2 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_14px_rgba(47,91,234,0.25)] transition-all duration-200 ease-out hover:brightness-110 hover:shadow-[0_6px_20px_rgba(47,91,234,0.35)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-zinc-200 transition-all duration-200 ease-out hover:bg-white/[0.08] hover:border-white/[0.14] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+  }
+
+  .input-obsidian {
+    @apply w-full rounded-md border border-white/[0.08] bg-[#0A0C12] px-3.5 py-2.5 text-[14px] text-zinc-100 placeholder:text-zinc-500 outline-none transition-all duration-200 ease-out focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15;
+  }
+}
+
+/* Subtle Entrance Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 300ms ease-out both;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.85) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
 }

@@ -35,16 +35,18 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[var(--bg-app)] text-[var(--text-primary)] font-sans flex flex-col">
+      <body className="min-h-full bg-[#090A0F] text-zinc-50 font-sans flex flex-col">
         <AuthProvider>{children}</AuthProvider>
         <Toaster
           theme="dark"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "#1A2234",
-              border: "1px solid #374151",
-              color: "#F3F4F6",
+              background: "#141720",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
+              color: "#FAFAFA",
+              borderRadius: "12px",
+              boxShadow: "0 16px 40px rgba(0, 0, 0, 0.55)",
             },
           }}
         />

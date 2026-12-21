@@ -12,20 +12,18 @@ export function PageHeader({
   action,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.06] pb-5">
       <div>
         {eyebrow && (
-          <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">
+        <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-zinc-50">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-            {description}
-          </p>
+          <p className="mt-1 text-[14px] text-zinc-400">{description}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -7,6 +7,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ComparisonView } from "@/components/comparisons/comparison-view";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/shared/page-header";
 import { useAuth } from "@/context/auth-context";
 import { api } from "@/lib/api";
 import type { ComparisonDetail } from "@/types/comparison";
@@ -81,35 +82,28 @@ function ComparisonDetailContent() {
       <div className="space-y-6">
         <Link
           href={projectId ? `/projects/${projectId}` : "/projects"}
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-400 transition-colors hover:text-zinc-100"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
           Back to Project
         </Link>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-12 text-[14px] text-[var(--text-secondary)]">
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" />
+          <div className="flex items-center gap-2 py-12 text-[14px] text-zinc-400">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
             Loading comparison
           </div>
         ) : error || !comparison ? (
-          <div className="rounded-xl border border-[var(--status-rejected-fg)]/30 bg-[var(--status-rejected-bg)] px-4 py-3 text-[13px] text-[var(--status-rejected-fg)]">
+          <div className="rounded-md border border-red-500/25 bg-red-500/[0.08] px-4 py-3 text-[13px] text-red-300">
             {error || "Comparison not found."}
           </div>
         ) : (
           <>
-            <header className="border-b border-[var(--border-subtle)] pb-5">
-              <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                AI Document Comparison
-              </p>
-              <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">
-                V{comparison.old_document.version_number} vs V
-                {comparison.new_document.version_number}
-              </h1>
-              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                Created on {new Date(comparison.created_at).toLocaleString()}
-              </p>
-            </header>
+            <PageHeader
+              eyebrow="AI Document Comparison"
+              title={`V${comparison.old_document.version_number} vs V${comparison.new_document.version_number}`}
+              description={`Created on ${new Date(comparison.created_at).toLocaleString()}`}
+            />
 
             <ComparisonView
               comparison={comparison}
@@ -128,9 +122,9 @@ export default function ComparisonDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)]">
-          <div className="flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" />
+        <div className="flex min-h-screen items-center justify-center bg-[#090A0F]">
+          <div className="flex items-center gap-2 text-[14px] text-zinc-400">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
             Loading comparison
           </div>
         </div>

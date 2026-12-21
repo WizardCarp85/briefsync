@@ -80,18 +80,12 @@ export default function DashboardPage() {
           description={ROLE_SUMMARIES[user.role]}
           action={
             user.role === "reviewer" ? (
-              <Link
-                href="/reviews"
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] transition-colors"
-              >
+              <Link href="/reviews" className="btn-primary">
                 <ClipboardCheck className="h-4 w-4" />
                 Open Review Queue
               </Link>
             ) : (
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-[13px] font-medium text-white hover:bg-[var(--brand-hover)] transition-colors"
-              >
+              <Link href="/projects" className="btn-primary">
                 <FolderKanban className="h-4 w-4" />
                 View Projects
               </Link>
@@ -102,7 +96,7 @@ export default function DashboardPage() {
         {loading ? (
           <DashboardSkeleton />
         ) : error || !data ? (
-          <div className="rounded-xl border border-[var(--status-rejected-fg)]/30 bg-[var(--status-rejected-bg)] px-4 py-3 text-[13px] text-[var(--status-rejected-fg)]">
+          <div className="rounded-md border border-red-500/25 bg-red-500/[0.08] px-4 py-3 text-[13px] text-red-300">
             {error || "Dashboard unavailable."}
           </div>
         ) : (
@@ -113,6 +107,7 @@ export default function DashboardPage() {
                 value={data.project_count}
                 hint={`${data.organisation_name} organisation`}
                 icon={FolderKanban}
+                accent="blue"
               />
 
               {data.role !== "marketing" && (
@@ -121,6 +116,7 @@ export default function DashboardPage() {
                   value={data.pending_reviews_count ?? 0}
                   hint="Awaiting reviewer decision"
                   icon={Clock}
+                  accent="amber"
                 />
               )}
 
@@ -130,6 +126,7 @@ export default function DashboardPage() {
                   value={data.document_count ?? 0}
                   hint={`${data.comparison_count ?? 0} comparisons run`}
                   icon={FileText}
+                  accent="indigo"
                 />
               )}
 
@@ -138,6 +135,7 @@ export default function DashboardPage() {
                 value={data.approved_changes_count}
                 hint="Published updates"
                 icon={CheckCircle2}
+                accent="emerald"
               />
 
               {data.role !== "designer" && (
@@ -146,13 +144,14 @@ export default function DashboardPage() {
                   value={data.notifications_count}
                   hint="Department alerts issued"
                   icon={Bell}
+                  accent="indigo"
                 />
               )}
             </section>
 
-            <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-                <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+            <section className="obsidian-card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
+                <h2 className="text-[16px] font-semibold text-zinc-50">
                   {data.role === "marketing"
                     ? "Recent Approved Changes"
                     : "Recent Activity"}
@@ -164,10 +163,10 @@ export default function DashboardPage() {
                       ? "/reviews"
                       : "/changes"
                   }
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--brand-primary)] hover:text-[var(--brand-hover)]"
+                  className="group inline-flex items-center gap-1 text-[12px] font-medium text-blue-400 transition-colors hover:text-blue-300"
                 >
                   View all
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               </div>
 
@@ -186,7 +185,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[13px]">
-                    <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-recessed)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <thead className="border-b border-white/[0.06] bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-500">
                       <tr>
                         <th className="px-5 py-3 font-medium">Change</th>
                         <th className="px-5 py-3 font-medium">Project</th>
@@ -194,25 +193,25 @@ export default function DashboardPage() {
                         <th className="px-5 py-3 font-medium">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                    <tbody className="divide-y divide-white/[0.05]">
                       {data.recent_activity.map((item) => (
                         <tr
                           key={item.id}
-                          className="hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                          className="transition-colors duration-150 hover:bg-white/[0.025]"
                         >
-                          <td className="px-5 py-3">
-                            <p className="font-medium text-[var(--text-primary)]">
+                          <td className="px-5 py-3.5">
+                            <p className="font-medium text-zinc-100">
                               {item.field_name}
                             </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                            <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
                               {item.old_value} -&gt; {item.new_value}
                             </p>
                           </td>
-                          <td className="px-5 py-3 text-[var(--text-secondary)]">
+                          <td className="px-5 py-3.5 text-zinc-400">
                             {item.project_name}
                           </td>
-                          <td className="px-5 py-3">
-                            <div className="flex flex-wrap gap-1">
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-wrap gap-1.5">
                               {item.affected_departments.map((dept) => (
                                 <DepartmentBadge
                                   key={dept}
@@ -221,7 +220,7 @@ export default function DashboardPage() {
                               ))}
                             </div>
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3.5">
                             <StatusBadge status={item.status} />
                           </td>
                         </tr>
@@ -233,33 +232,33 @@ export default function DashboardPage() {
             </section>
 
             {data.role === "designer" && data.recent_documents.length > 0 && (
-              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-                <div className="border-b border-[var(--border-subtle)] px-5 py-4">
-                  <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
+              <section className="obsidian-card overflow-hidden">
+                <div className="border-b border-white/[0.06] px-5 py-4">
+                  <h2 className="text-[16px] font-semibold text-zinc-50">
                     Recent Documents
                   </h2>
                 </div>
-                <div className="divide-y divide-[var(--border-subtle)]">
+                <div className="divide-y divide-white/[0.05]">
                   {data.recent_documents.map((doc) => (
                     <Link
                       key={doc.id}
                       href={`/projects/${doc.project_id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-white/[0.025]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex rounded bg-[var(--brand-tint)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--brand-primary)]">
+                        <span className="inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-300">
                           V{doc.version_number}
                         </span>
                         <div>
-                          <p className="text-[13px] font-medium text-[var(--text-primary)]">
+                          <p className="text-[13px] font-medium text-zinc-100">
                             {doc.filename}
                           </p>
-                          <p className="text-[11px] text-[var(--text-muted)]">
+                          <p className="text-[11px] text-zinc-500">
                             {doc.project_name}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[12px] text-[var(--text-secondary)]">
+                      <span className="text-[12px] text-zinc-400">
                         {new Date(doc.created_at).toLocaleString()}
                       </span>
                     </Link>

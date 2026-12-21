@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { BriefSyncLogo } from "@/components/shared/logo";
@@ -62,30 +62,43 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg-app)] px-4 py-12">
-      <div className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-7">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#090A0F] px-4 py-12">
+      <div
+        aria-hidden="true"
+        className="bg-dot-grid pointer-events-none absolute inset-0 opacity-[0.03]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.12), transparent 55%)",
+        }}
+      />
+
+      <div className="animate-fade-in-up relative w-full max-w-sm rounded-lg border border-white/[0.08] bg-gradient-to-b from-[#141720]/95 to-[#0E1017]/95 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <BriefSyncLogo size={32} />
+          <BriefSyncLogo size={34} />
           <div>
-            <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+            <h1 className="text-[22px] font-semibold tracking-tight text-zinc-50 leading-tight">
               BriefSync
             </h1>
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="text-[12px] text-zinc-400">
               Project changes, in sync.
             </p>
           </div>
         </div>
 
-        <p className="mt-5 text-[13px] text-[var(--text-secondary)]">
+        <p className="mt-5 text-[13px] text-zinc-400">
           Sign in with your organisation account to continue.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--status-rejected-fg)]/30 bg-[var(--status-rejected-bg)] px-3 py-2.5 text-[13px] text-[var(--status-rejected-fg)]"
+            className="mt-4 flex items-start gap-2.5 rounded-md border border-red-500/25 bg-red-500/[0.08] px-3.5 py-2.5 text-[13px] text-red-300"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
@@ -94,7 +107,7 @@ export default function LoginPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-[13px] font-medium text-[var(--text-secondary)]"
+              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Email
             </label>
@@ -107,14 +120,14 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="designer@alpha.test"
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-3 py-2 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-none"
+              className="input-obsidian"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="password"
-              className="block text-[13px] font-medium text-[var(--text-secondary)]"
+              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
             >
               Password
             </label>
@@ -128,13 +141,13 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] py-2 pl-3 pr-10 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:outline-none"
+                className="input-obsidian pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-200 cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -148,7 +161,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--brand-hover)] disabled:opacity-60 transition-colors cursor-pointer"
+            className="btn-primary w-full py-2.5 text-[14px]"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? "Signing in" : "Sign in"}
