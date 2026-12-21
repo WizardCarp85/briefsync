@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { AuthProvider } from "@/context/auth-context";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,7 +31,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[var(--bg-app)] text-[var(--text-primary)] font-sans flex flex-col">
-        {children}
+        <AuthProvider>{children}</AuthProvider>
         <Toaster
           theme="dark"
           position="bottom-right"

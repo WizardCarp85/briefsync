@@ -22,6 +22,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 # Fill in required environment variables in backend/.env
+alembic upgrade head
+python -m scripts.seed
 uvicorn app.main:app --reload
 ```
 
@@ -39,3 +41,12 @@ npm run dev
 ```
 
 Frontend runs at `http://localhost:3000`.
+
+## Security Notes
+
+### Token Storage Tradeoff (Assessment Scope)
+
+For this time-boxed assessment, the frontend stores the JWT access token in `sessionStorage` and attaches it via the `Authorization: Bearer <token>` header using Axios.
+
+- **Limitation:** Tokens stored in `sessionStorage` are readable by JavaScript running in the same origin, which creates XSS exposure if an attacker executes script in the browser.
+- **Mitigation for production:** Move session tokens to `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict`) cookies issued by the backend with CSRF protection, combined with short-lived access tokens and rotating refresh tokens.
