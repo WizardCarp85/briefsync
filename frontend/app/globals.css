@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces and Backgrounds */
+  --bg-app: #0b0f17;
+  --bg-card: #111827;
+  --bg-elevated: #1a2234;
+  --bg-recessed: #0e1420;
+
+  /* Borders */
+  --border-subtle: #1f2937;
+  --border-strong: #374151;
+
+  /* Typography */
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+
+  /* Brand */
+  --brand-primary: #3b82f6;
+  --brand-hover: #2563eb;
+  --brand-tint: #172554;
+
+  /* Workflow Status */
+  --status-approved-fg: #34d399;
+  --status-approved-bg: #064e3b;
+  --status-rejected-fg: #f87171;
+  --status-rejected-bg: #4c1d24;
+  --status-pending-fg: #fbbf24;
+  --status-pending-bg: #451a03;
+
+  /* Departments */
+  --dept-design: #a78bfa;
+  --dept-marketing: #38bdf8;
+  --dept-sales: #fb923c;
+
+  /* Generic aliases */
+  --background: var(--bg-app);
+  --foreground: var(--text-primary);
+}
+
+@theme inline {
+  --color-background: var(--bg-app);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-recessed: var(--bg-recessed);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-tint: var(--brand-tint);
+  --color-approved-fg: var(--status-approved-fg);
+  --color-approved-bg: var(--status-approved-bg);
+  --color-rejected-fg: var(--status-rejected-fg);
+  --color-rejected-bg: var(--status-rejected-bg);
+  --color-pending-fg: var(--status-pending-fg);
+  --color-pending-bg: var(--status-pending-bg);
+  --color-dept-design: var(--dept-design);
+  --color-dept-marketing: var(--dept-marketing);
+  --color-dept-sales: var(--dept-sales);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
